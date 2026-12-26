@@ -8,7 +8,7 @@ const coma = n => String(Math.round(n * 100) / 100).replace('.', ',');
 const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const fechaCorta = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 const SIN = 'SIN IMPLEMENTO';
-let datos = leer('datos', null), potrero = null, enviando = false, problema = '', formas = {};
+let datos = leer('datos', null), potrero = null, enviando = false, bajando = false, problema = '', formas = {};
 
 /** 1306,3 · 1306.3 · 10.392 (punto de miles) → número; NaN si no se entiende. Igual que en la planilla. */
 function num(v) {
@@ -34,7 +34,9 @@ async function bajarDatos() {
   const codigo = leer('codigo', '');
   if (!codigo) return;
   let r;
-  try { r = await pedir({ accion: 'datos', codigo }); } catch (e) { return; }   // sin señal: se sigue con lo último que bajó
+  bajando = true; if (!datos) pintarTodo();
+  try { r = await pedir({ accion: 'datos', codigo }); } catch (e) { bajando = false; if (!datos) pintarTodo(); return; }   // sin señal: se sigue con lo último que bajó
+  bajando = false;
   if (r && r.ok) { datos = r; guardar('datos', r); problema = ''; pintarTodo(); }
   else if (r && r.error === 'codigo') { problema = 'codigo'; pintarTodo(); }
 }
@@ -84,7 +86,7 @@ function pintarTodo() {
   $('#alta').hidden = !!(codigo && datos);
   $('#carga').hidden = !(codigo && datos);
   $('#quien').textContent = datos ? datos.nombre : '';
-  if (codigo && !datos) $('#altaTexto').textContent = problema === 'codigo' ? 'Ese código no está activo. Revisalo o hablá con la oficina.' : 'No pude bajar tus datos. Buscá señal y tocá ENTRAR.';
+  if (codigo && !datos) $('#altaTexto').textContent = problema === 'codigo' ? 'Ese código no está activo. Revisalo o hablá con la oficina.' : bajando ? 'Bajando tus datos, esperá unos segundos…' : 'No pude bajar tus datos. Buscá señal y tocá ENTRAR.';
   if (datos) {
     opciones('#maquinas', 'maquina', datos.maquinas);
     opciones('#tipos', 'tipo', ['TRABAJO COMÚN', 'SIEMBRA']);
