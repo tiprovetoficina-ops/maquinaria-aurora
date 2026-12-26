@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maquinaria">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>Horas de máquina</title>
+<style>
+:root{--azul:#1F3A5F;--amarillo:#FFE680;--borde:#C9D1DB;--gris:#5B6673;--fondo:#F2F4F7;--verde:#1E7B3C;--naranja:#C94F00;--rojo:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:#1B2430;padding-bottom:40px}
+header{background:var(--azul);color:#fff;padding:14px 16px calc(12px);padding-top:calc(14px + env(safe-area-inset-top))}
+header h1{margin:0;font-size:21px}
+header p{margin:2px 0 0;font-size:16px;color:var(--amarillo);font-weight:600}
+main{max-width:640px;margin:0 auto;padding:12px}
+[hidden]{display:none!important}
+#aviso{max-width:640px;margin:12px auto 0;padding:16px;color:#fff;text-align:center;border-radius:12px;width:calc(100% - 24px)}
+#aviso b{display:block;font-size:24px;line-height:1.2}
+#aviso span{display:block;margin-top:6px;font-size:16px}
+#aviso.pendiente{background:var(--naranja)}
+#aviso.enviado{background:var(--verde)}
+#aviso.error{background:var(--rojo)}
+#aviso button{margin-top:12px;width:100%;background:#fff;color:#1B2430}
+.bloque{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
+.bloque>h2{margin:0 0 10px;font-size:18px;color:var(--azul)}
+.falta{border:2px solid var(--rojo)}
+.falta>h2::after{content:" · falta completar";color:var(--rojo);font-size:15px}
+input,textarea,select,button{font:inherit}
+input[type=text],input[type=date],textarea,select{width:100%;min-height:50px;padding:10px 12px;border:1px solid #8A96A5;border-radius:10px;background:#fff;color:inherit}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.op input:focus-visible+span{outline:3px solid #4C8BF5;outline-offset:1px}
+label.campo{display:block;font-weight:600;margin-bottom:4px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.op{position:relative;display:block}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.op span{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;min-height:58px;padding:6px;border:2px solid var(--borde);border-radius:10px;background:#fff;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.dos .op span{font-size:clamp(13px,3.8vw,16px)}
+.tres .op span{font-size:clamp(10px,3.05vw,14px);letter-spacing:-.2px;min-height:64px;padding:5px 1px}
+.op input:checked+span{background:var(--azul);border-color:var(--azul);color:#fff}
+.nota{margin:10px 0 0;color:var(--gris);font-size:16px}
+.nota.fuerte{color:#1B2430;font-weight:700;font-size:18px}
+.nota.alerta{color:var(--naranja);font-weight:700}
+#mapa{position:relative;height:330px;margin-top:10px;border:1px solid #8A96A5;border-radius:10px;overflow:hidden;background:#E7ECE4}
+#mapa svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#mapa path{stroke:#4A5A48;stroke-width:1;vector-effect:non-scaling-stroke}
+#mapa path.elegido{fill:var(--amarillo)!important;stroke:var(--azul);stroke-width:4}
+#mapa text{pointer-events:none;text-anchor:middle;font-weight:600;fill:#1B2430;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.zoom{position:absolute;right:8px;top:8px;display:grid;gap:8px}
+.zoom button{width:48px;height:48px;min-height:0;padding:0;font-size:26px;background:#fff;color:var(--azul);border:1px solid #8A96A5}
+#ficha{margin-top:10px;padding:12px;border-radius:10px;background:#FFF6CC;border-left:6px solid #C9A400}
+#ficha b{display:block;font-size:19px}
+button{min-height:52px;padding:10px 16px;border:0;border-radius:10px;background:var(--azul);color:#fff;font-weight:700;cursor:pointer}
+#enviar{width:100%;min-height:62px;font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 4px;border-top:1px solid var(--borde);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.ok{color:var(--verde)}.pen{color:var(--naranja)}
+</style>
+</head>
+<body>
+<header><h1>Horas de máquina · AURORA</h1><p id="quien"></p></header>
+<div id="aviso" role="status" hidden><b></b><span></span><button type="button" id="reenviar">ENVIAR AHORA</button></div>
+<main>
+  <form id="alta" class="bloque" hidden>
+    <h2>Tu código</h2>
+    <p id="altaTexto">Abrí el enlace que te pasó la oficina, o escribí acá tu código. Se hace una sola vez, con señal.</p>
+    <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" aria-label="Código">
+    <button style="width:100%;margin-top:10px">ENTRAR</button>
+  </form>
+
+  <form id="carga" hidden novalidate>
+    <section class="bloque" data-campo="fecha"><h2>¿Qué día trabajaste?</h2><input type="date" id="fecha" aria-label="Fecha de trabajo"></section>
+    <section class="bloque" data-campo="maquina"><h2>¿Con qué máquina?</h2><div class="dos" id="maquinas" role="radiogroup" aria-label="Máquina"></div></section>
+    <section class="bloque" data-campo="horas"><h2>Horómetro</h2>
+      <div class="dos">
+        <div><label class="campo" for="ini">Hora inicial</label><input type="text" id="ini" inputmode="decimal" autocomplete="off"></div>
+        <div><label class="campo" for="fin">Hora final</label><input type="text" id="fin" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <p class="nota" id="horas" hidden></p>
+    </section>
+    <section class="bloque" data-campo="tipo"><h2>Tipo de trabajo</h2><div class="dos" id="tipos" role="radiogroup" aria-label="Tipo de trabajo"></div></section>
+
+    <section class="bloque" data-campo="implemento" id="secImplemento" hidden><h2>¿Con qué implemento?</h2><div class="tres" id="implementos" role="radiogroup" aria-label="Implemento"></div></section>
+
+    <section class="bloque" data-campo="potrero" id="secPotrero" hidden><h2>¿En qué potrero?</h2>
+      <select id="lista" aria-label="Potrero"></select>
+      <div id="mapa"><svg preserveAspectRatio="xMidYMid slice" aria-label="Mapa de potreros"><g id="formas"></g><g id="nombres"></g></svg>
+        <div class="zoom"><button type="button" id="mas" aria-label="Acercar">+</button><button type="button" id="menos" aria-label="Alejar">−</button></div></div>
+      <p class="nota">Acercá el mapa con dos dedos o con + y tocá el potrero. También podés elegirlo de la lista.</p>
+      <div id="ficha" hidden><b></b><span></span></div>
+    </section>
+    <section class="bloque" data-campo="hectareas" id="secHa" hidden><h2>¿Cuántas hectáreas sembraste?</h2>
+      <input type="text" id="ha" inputmode="decimal" autocomplete="off" aria-label="Hectáreas sembradas"><p class="nota alerta" id="haAviso" hidden></p></section>
+
+    <section class="bloque" data-campo="actividad"><h2>¿Qué hiciste?</h2><textarea id="actividad" rows="3" maxlength="500" aria-label="Actividad"></textarea></section>
+    <button id="enviar">ENVIAR</button>
+  </form>
+
+  <section class="bloque" id="mias" style="margin-top:12px" hidden><h2>Mis últimas cargas</h2><table><tbody></tbody></table></section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
