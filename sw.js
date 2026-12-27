@@ -1,6 +1,6 @@
 /* Guarda la página en el celular para abrirla sin señal. Muestra lo guardado y por detrás baja la versión nueva,
    que aparece la próxima vez que se abre. Lo que va a la planilla no pasa por acá. */
-const CAJA = 'maquinaria-v2';
+const CAJA = 'maquinaria-v3';
 const ARCHIVOS = ['./', 'satelite.jpg', 'app.js', 'config.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS))); });
 self.addEventListener('activate', e => e.waitUntil(

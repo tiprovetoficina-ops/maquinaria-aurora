@@ -8,7 +8,7 @@ const coma = n => String(Math.round(n * 100) / 100).replace('.', ',');
 const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const fechaCorta = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 const SIN = 'SIN IMPLEMENTO';
-let datos = leer('datos', null), potrero = null, enviando = false, bajando = false, problema = '', formas = {};
+let datos = leer('datos', null), potrero = null, enviando = false, bajando = false, problema = '', formas = {}, recien = false;
 
 /** 1306,3 · 1306.3 · 10.392 (punto de miles) → número; NaN si no se entiende. Igual que en la planilla. */
 function num(v) {
@@ -52,7 +52,7 @@ async function sincronizar() {
       problema = '';
       guardar('cola', leer('cola', []).filter(x => x.id !== c.id));       // borra SOLO la confirmada
       guardar('historial', leer('historial', []).map(x => x.id === c.id ? { ...x, enviada: Date.now() } : x));
-      guardar('ultimo', Date.now()); alguna = true;
+      guardar('ultimo', Date.now()); alguna = recien = true;
       pintarAviso(); pintarMias();
     }
   } catch (e) { /* sin señal: queda en la cola */ }
@@ -67,7 +67,7 @@ function pintarAviso() {
   b.hidden = !n; b.disabled = enviando; b.textContent = enviando ? 'ENVIANDO…' : 'ENVIAR AHORA';
   if (problema === 'codigo' && datos) poner('error', 'TU ENLACE NO ESTÁ ACTIVO', (n ? 'Tenés ' + n + ' sin enviar. ' : '') + 'Hablá con la oficina.');
   else if (n) poner('pendiente', n === 1 ? '1 CARGA PENDIENTE DE ENVÍO' : n + ' CARGAS PENDIENTES DE ENVÍO', 'Buscá señal y dejá esto abierto. Si sigue así, acercate a la oficina.');
-  else if (ultimo) poner('enviado', '✔ REGISTRO ENVIADO', 'No tenés nada pendiente. Último envío: ' + new Date(ultimo).toLocaleString('es-PY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }));
+  else if (ultimo) poner(recien ? 'enviado' : 'quieto', '✔ REGISTRO ENVIADO', 'No tenés nada pendiente. Último envío: ' + new Date(ultimo).toLocaleString('es-PY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }));
   else a.hidden = true;
 }
 
@@ -243,6 +243,16 @@ mapa.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.
 $('#mas').onclick = () => zoom(.55); $('#menos').onclick = () => zoom(1.8);
 
 /* ---------- Enviar ---------- */
+/** El cartel verde es de la carga anterior: al empezar otra o al volver a entrar, queda en una línea chica. */
+function cartelVisto() { if (recien) { recien = false; pintarAviso(); } }
+/** Deja el formulario vacío y arriba de todo. */
+function empezar() {
+  $('#carga').reset(); potrero = null; $('#fecha').value = hoy(); $('#horas').hidden = true;
+  document.querySelectorAll('.falta').forEach(s => s.classList.remove('falta'));
+  pintarTodo(); scrollTo(0, 0);
+}
+const vacio = () => !valor('maquina') && !valor('tipo') && !$('#ini').value && !$('#fin').value && !$('#actividad').value.trim();
+$('#limpiar').onclick = () => { if (vacio() || confirm('¿Borrar lo que escribiste y empezar de nuevo?')) empezar(); };
 function armar() {
   const c = { fecha: $('#fecha').value, maquina: valor('maquina'), hora_inicial: num($('#ini').value), hora_final: num($('#fin').value), tipo: valor('tipo'), actividad: $('#actividad').value.trim() };
   const faltan = [];
@@ -273,16 +283,15 @@ $('#carga').addEventListener('submit', e => {
   const pend = leer('cola', []).map(x => x.id);
   const hist = [c, ...leer('historial', [])];
   guardar('historial', hist.filter((x, i) => i < 15 || pend.includes(x.id)));
-  $('#carga').reset(); potrero = null; $('#fecha').value = hoy(); $('#horas').hidden = true;
-  pintarTodo(); scrollTo({ top: 0, behavior: 'smooth' });
-  sincronizar();
+  empezar(); sincronizar();
 });
 $('#carga').addEventListener('change', e => {
+  cartelVisto();
   const s = e.target.closest('[data-campo]'); if (s) s.classList.remove('falta');
   if (e.target.name === 'tipo') cascada();
   if (e.target.id === 'lista') elegir(e.target.value || null, true);
 });
-$('#carga').addEventListener('input', e => { if (e.target.id === 'ini' || e.target.id === 'fin') pintarHoras(); if (e.target.id === 'ha') avisarHa(); });
+$('#carga').addEventListener('input', e => { cartelVisto(); if (e.target.id === 'ini' || e.target.id === 'fin') pintarHoras(); if (e.target.id === 'ha') avisarHa(); });
 $('#reenviar').onclick = sincronizar;
 $('#alta').addEventListener('submit', async e => {
   e.preventDefault();
@@ -293,20 +302,38 @@ $('#alta').addEventListener('submit', async e => {
   await bajarDatos(); pintarTodo();
 });
 
+/* ---------- Instalar como app ---------- */
+// Android a veces deja instalar con un botón; iPhone nunca: ahí se explica cómo hacerlo a mano.
+const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+let ofrecer = null;
+function pintarInstalar() {
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  $('#instalar').hidden = instalada || leer('instalada', false) || !/Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('#instalarYa').hidden = !ofrecer;
+  $('#instalarTexto').textContent = 'Queda con su ícono y abre sin señal. ' + (esIphone ? 'Abrí este enlace en Safari, tocá Compartir (el cuadrado con la flecha) y después “Agregar a inicio”.'
+    : ofrecer ? 'Tocá INSTALAR.' : 'Abrí este enlace en Chrome, tocá los tres puntos ⋮ de arriba y después “Agregar a la pantalla principal” o “Instalar app”.');
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ofrecer = e; pintarInstalar(); });
+addEventListener('appinstalled', () => { guardar('instalada', true); pintarInstalar(); });
+$('#instalarYa').onclick = async () => { const o = ofrecer; ofrecer = null; if (o) { o.prompt(); await o.userChoice; } pintarInstalar(); };
+$('#instalarNo').onclick = () => { guardar('instalada', true); pintarInstalar(); };
+
 /* ---------- Arranque ---------- */
 // iPhone: el ícono instalado no comparte memoria con Safari. Sin manifest, guarda la dirección completa, con el código adentro.
-if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('link[rel=manifest]').remove();
+if (esIphone) document.querySelector('link[rel=manifest]').remove();
 const deEnlace = new URLSearchParams(location.search).get('u');
 if (deEnlace && deEnlace.toUpperCase() !== leer('codigo', '')) {
   guardar('codigo', deEnlace.toUpperCase()); datos = null; guardar('datos', null); guardar('historial', leer('historial', []).filter(x => !x.enviada)); guardar('ultimo', 0);
 }
-$('#fecha').value = hoy(); $('#fecha').max = hoy();
-pintarTodo();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';      // siempre abre arriba, en una carga nueva
+$('#fecha').max = hoy(); empezar(); pintarInstalar();
 bajarDatos(); sincronizar();
 addEventListener('online', sincronizar);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  $('#fecha').max = hoy(); sincronizar(); bajarDatos();
+  $('#fecha').max = hoy();
+  cartelVisto(); if (vacio()) empezar();                                                      // a medio llenar no se toca
+  sincronizar(); bajarDatos();
 });
 setInterval(() => { if (leer('cola', []).length) sincronizar(); }, 60000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

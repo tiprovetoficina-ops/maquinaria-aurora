@@ -25,6 +25,9 @@ main{max-width:640px;margin:0 auto;padding:12px}
 #aviso span{display:block;margin-top:6px;font-size:16px}
 #aviso.pendiente{background:var(--naranja)}
 #aviso.enviado{background:var(--verde)}
+#aviso.quieto{background:none;color:var(--gris);padding:2px 0 0}
+#aviso.quieto b{display:none}
+#aviso.quieto span{margin:0;font-size:15px}
 #aviso.error{background:var(--rojo)}
 #aviso button{margin-top:12px;width:100%;background:#fff;color:#1B2430}
 .bloque{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -61,6 +64,10 @@ button{min-height:52px;padding:10px 16px;border:0;border-radius:10px;background:
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:8px 4px;border-top:1px solid var(--borde);vertical-align:top}
 td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+#nueva{margin:4px 2px 10px;font-size:22px;color:var(--azul)}
+#instalar button{width:100%;margin-top:10px}
+button.claro{background:#fff;color:var(--azul);border:1px solid #8A96A5}
+#limpiar{width:100%;margin-top:10px}
 .ok{color:var(--verde)}.pen{color:var(--naranja)}
 </style>
 </head>
@@ -75,7 +82,14 @@ td:last-child{text-align:right;font-weight:700;white-space:nowrap}
     <button style="width:100%;margin-top:10px">ENTRAR</button>
   </form>
 
-  <form id="carga" hidden novalidate>
+  <section class="bloque" id="instalar" hidden><h2>Instalá la app en tu celular</h2>
+    <p style="margin:0" id="instalarTexto"></p>
+    <button type="button" id="instalarYa" hidden>INSTALAR</button>
+    <button type="button" id="instalarNo" class="claro">YA LA INSTALÉ</button>
+  </section>
+
+  <form id="carga" hidden novalidate autocomplete="off">
+    <h2 id="nueva">Carga nueva</h2>
     <section class="bloque" data-campo="fecha"><h2>¿Qué día trabajaste?</h2><input type="date" id="fecha" aria-label="Fecha de trabajo"></section>
     <section class="bloque" data-campo="maquina"><h2>¿Con qué máquina?</h2><div class="dos" id="maquinas" role="radiogroup" aria-label="Máquina"></div></section>
     <section class="bloque" data-campo="horas"><h2>Horómetro</h2>
@@ -101,6 +115,7 @@ td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
     <section class="bloque" data-campo="actividad"><h2>Actividad</h2><textarea id="actividad" rows="3" maxlength="500" aria-label="Actividad"></textarea></section>
     <button id="enviar">ENVIAR</button>
+    <button type="button" id="limpiar" class="claro">BORRAR TODO Y EMPEZAR DE NUEVO</button>
   </form>
 
   <section class="bloque" id="mias" style="margin-top:12px" hidden><h2>Mis últimas cargas</h2><table><tbody></tbody></table></section>
