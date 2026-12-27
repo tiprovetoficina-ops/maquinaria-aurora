@@ -46,10 +46,11 @@ label.campo{display:block;font-weight:600;margin-bottom:4px}
 .nota{margin:10px 0 0;color:var(--gris);font-size:16px}
 .nota.fuerte{color:#1B2430;font-weight:700;font-size:18px}
 .nota.alerta{color:var(--naranja);font-weight:700}
-#mapa{position:relative;height:330px;margin-top:10px;border:1px solid #8A96A5;border-radius:10px;overflow:hidden;background:#E7ECE4}
+#mapa{position:relative;height:330px;margin-top:10px;border:1px solid #8A96A5;border-radius:10px;overflow:hidden;background:#3B4A35}
 #mapa svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-#mapa path{stroke:#4A5A48;stroke-width:1;vector-effect:non-scaling-stroke}
-#mapa path.elegido{fill:var(--amarillo)!important;stroke:var(--azul);stroke-width:4}
+#mapa path{stroke:#fff;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:all}
+#mapa path.elegido{fill:var(--amarillo)!important;fill-opacity:.45!important;stroke:var(--amarillo);stroke-width:4}
+#mapa small{position:absolute;left:0;bottom:0;padding:1px 6px;font-size:11px;background:#ffffffc9;pointer-events:none}
 #mapa text{pointer-events:none;text-anchor:middle;font-weight:600;fill:#1B2430;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .zoom{position:absolute;right:8px;top:8px;display:grid;gap:8px}
 .zoom button{width:48px;height:48px;min-height:0;padding:0;font-size:26px;background:#fff;color:var(--azul);border:1px solid #8A96A5}
@@ -90,7 +91,7 @@ td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
     <section class="bloque" data-campo="potrero" id="secPotrero" hidden><h2>¿En qué potrero?</h2>
       <select id="lista" aria-label="Potrero"></select>
-      <div id="mapa"><svg preserveAspectRatio="xMidYMid slice" aria-label="Mapa de potreros"><g id="formas"></g><g id="nombres"></g></svg>
+      <div id="mapa"><svg preserveAspectRatio="xMidYMid slice" aria-label="Mapa de potreros"><image id="satelite" href="satelite.jpg" x="-60" y="-60" width="5326" height="2720" preserveAspectRatio="none"/><g id="formas"></g><g id="nombres"></g></svg><small>Imagen: Copernicus Sentinel, 02/10/2026</small>
         <div class="zoom"><button type="button" id="mas" aria-label="Acercar">+</button><button type="button" id="menos" aria-label="Alejar">−</button></div></div>
       <p class="nota">Acercá el mapa con dos dedos o con + y tocá el potrero. También podés elegirlo de la lista.</p>
       <div id="ficha" hidden><b></b><span></span></div>
@@ -98,7 +99,7 @@ td:last-child{text-align:right;font-weight:700;white-space:nowrap}
     <section class="bloque" data-campo="hectareas" id="secHa" hidden><h2>¿Cuántas hectáreas sembraste?</h2>
       <input type="text" id="ha" inputmode="decimal" autocomplete="off" aria-label="Hectáreas sembradas"><p class="nota alerta" id="haAviso" hidden></p></section>
 
-    <section class="bloque" data-campo="actividad"><h2>¿Qué hiciste?</h2><textarea id="actividad" rows="3" maxlength="500" aria-label="Actividad"></textarea></section>
+    <section class="bloque" data-campo="actividad"><h2>Actividad</h2><textarea id="actividad" rows="3" maxlength="500" aria-label="Actividad"></textarea></section>
     <button id="enviar">ENVIAR</button>
   </form>
 

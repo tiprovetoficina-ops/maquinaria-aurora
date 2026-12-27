@@ -130,7 +130,8 @@ let vista = { x: 0, y: 0, w: 100, h: 100 }, total = null;
 
 /** Hectáreas ya sembradas: las de la planilla + las que esperan en este celular. */
 function sembradas(p) { return p[2] + leer('cola', []).filter(c => c.tipo === 'SIEMBRA' && c.id_potrero === p[4]).reduce((s, c) => s + c.hectareas, 0); }
-const color = pct => pct <= 0 ? '#DCE8D4' : pct < 100 ? 'hsl(110 38% ' + (74 - pct * .3) + '%)' : '#E08A4F';
+/** Sin sembrar: transparente, se ve el satélite. Sembrado: verde, más fuerte cuanto más avanzó. Completo: naranja. */
+const color = pct => pct <= 0 ? 'transparent' : pct < 100 ? 'hsl(110 75% 45% / ' + (.25 + pct * .004) + ')' : 'rgb(224 110 40 / .6)';
 
 function pintarPotreros() {
   const l = $('#lista'), op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
